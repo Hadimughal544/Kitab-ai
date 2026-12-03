@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Dummy values: the build must not need real services.
+      DATABASE_URL: postgresql://user:password@localhost:5432/kitab
+      GEMINI_API_KEY: dummy
+      IP_HASH_SALT: dummy
+      BETTER_AUTH_SECRET: dummy-secret-for-build-only-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
